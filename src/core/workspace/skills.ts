@@ -12,6 +12,8 @@ import {
   getToolSkillStatus,
   getToolsWithSkillsDir,
   extractGeneratedByVersion,
+  createWorkspaceGuidanceTransform,
+  composeSkillTransforms,
 } from '../shared/index.js';
 import type { WorkspaceLocalState, WorkspaceSkillState } from './foundation.js';
 
@@ -353,11 +355,15 @@ export async function generateWorkspaceAgentSkills(
 
     try {
       const skillsDir = getWorkspaceSkillDirectoryForTool(workspaceRoot, tool);
-      const transformer =
+      const hyphenTransformer =
         tool.value === 'opencode' || tool.value === 'pi' ? transformToHyphenCommands : undefined;
 
-      for (const { template, dirName } of skillTemplates) {
+      for (const { template, dirName, workflowId } of skillTemplates) {
         const skillFile = FileSystemUtils.joinPath(skillsDir, dirName, 'SKILL.md');
+        const transformer = composeSkillTransforms(
+          createWorkspaceGuidanceTransform(workflowId),
+          hyphenTransformer
+        );
         const skillContent = generateSkillContent(template, OPENSPEC_VERSION, transformer);
         await FileSystemUtils.writeFile(skillFile, skillContent);
       }
@@ -465,11 +471,15 @@ export async function updateWorkspaceAgentSkills(
 
     try {
       const skillsDir = getWorkspaceSkillDirectoryForTool(workspaceRoot, tool);
-      const transformer =
+      const hyphenTransformer =
         tool.value === 'opencode' || tool.value === 'pi' ? transformToHyphenCommands : undefined;
 
-      for (const { template, dirName } of skillTemplates) {
+      for (const { template, dirName, workflowId } of skillTemplates) {
         const skillFile = FileSystemUtils.joinPath(skillsDir, dirName, 'SKILL.md');
+        const transformer = composeSkillTransforms(
+          createWorkspaceGuidanceTransform(workflowId),
+          hyphenTransformer
+        );
         const skillContent = generateSkillContent(template, OPENSPEC_VERSION, transformer);
         await FileSystemUtils.writeFile(skillFile, skillContent);
       }

@@ -28,3 +28,10 @@ export {
   getCommandContents,
   generateSkillContent,
 } from './skill-generation.js';
+
+export {
+  type SkillInstructionsTransform,
+  createWorkspaceGuidanceTransform,
+  composeSkillTransforms,
+  workflowStartsChange,
+} from './workspace-guidance.js';

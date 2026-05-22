@@ -58,6 +58,16 @@ function validateWorkspaceAffectedAreas(planningHome: PlanningHome, affectedArea
   }
 }
 
+function validateWorkspaceGoal(planningHome: PlanningHome, goal: string | undefined): void {
+  if (goal === undefined) {
+    return;
+  }
+
+  if (planningHome.kind !== 'workspace') {
+    throw new Error('--goal can only be used when creating a workspace-scoped change');
+  }
+}
+
 export async function newChangeCommand(name: string | undefined, options: NewChangeOptions): Promise<void> {
   if (!name) {
     throw new Error('Missing required argument <name>');
@@ -72,6 +82,7 @@ export async function newChangeCommand(name: string | undefined, options: NewCha
   const projectRoot = planningHome.root;
   const affectedAreas = parseAffectedAreas(options.areas);
   validateWorkspaceAffectedAreas(planningHome, affectedAreas);
+  validateWorkspaceGoal(planningHome, options.goal);
 
   // Validate schema if provided
   if (options.schema) {

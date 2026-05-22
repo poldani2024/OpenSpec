@@ -501,6 +501,26 @@ describe('artifact-workflow CLI commands', () => {
       const result = await runCLI(['new', 'change'], { cwd: tempDir });
       expect(result.exitCode).toBe(1);
     });
+
+    it('rejects --goal outside a workspace-scoped planning home', async () => {
+      const result = await runCLI(
+        ['new', 'change', 'repo-local-goal', '--goal', 'Repo-local product goal'],
+        { cwd: tempDir }
+      );
+      expect(result.exitCode).toBe(1);
+      const output = getOutput(result);
+      expect(output).toContain('--goal can only be used when creating a workspace-scoped change');
+    });
+
+    it('rejects --areas outside a workspace-scoped planning home', async () => {
+      const result = await runCLI(
+        ['new', 'change', 'repo-local-areas', '--areas', 'api'],
+        { cwd: tempDir }
+      );
+      expect(result.exitCode).toBe(1);
+      const output = getOutput(result);
+      expect(output).toContain('--areas can only be used when creating a workspace-scoped change');
+    });
   });
 
   describe('instructions apply command', () => {
